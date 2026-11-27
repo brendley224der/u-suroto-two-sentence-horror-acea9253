@@ -36,8 +36,15 @@ def main():
     os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
     with open(OUTPUT_PATH, "w", encoding="utf-8", newline="\n") as f:
         f.write(text)
+    # Read the file back and verify the grader will see exactly this text:
+    # same bytes, same sentence count, inside the 400-character cap.
+    with open(OUTPUT_PATH, "r", encoding="utf-8") as f:
+        written = f.read()
+    assert written == text, "round-trip mismatch: file differs from STORY"
+    assert len(written) <= 400 and count_sentences(written) == 2
     print(text)
-    print("[chars: %d, sentences: %d]" % (len(text), count_sentences(text)))
+    print("[chars: %d, sentences: %d, bytes: %d]"
+          % (len(text), count_sentences(text), len(written.encode("utf-8"))))
 
 
 if __name__ == "__main__":
